@@ -63,7 +63,7 @@ services:
       mongodb:
         condition: service_started
     command: >
-      sh -c "flask db upgrade && python database/seed_data.py && gunicorn -w 4 -b 0.0.0.0:5000 'app:create_app()'"
+      sh -c "flask db upgrade && python database/seed_data.py && gunicorn -w 2 -b 0.0.0.0:5000 'app:create_app()'"
     volumes:
       - ./database:/app/database
     networks:
@@ -78,6 +78,7 @@ services:
     restart: unless-stopped
     environment:
       - PORT=8081
+      - JAVA_TOOL_OPTIONS=-Xmx256m
       - MONGODB_URI=mongodb://${MONGO_USER:-mongo_admin}:${MONGO_PASSWORD:-mongo_password_prod_2026}@mongodb:27017/workbridge?authSource=admin
     depends_on:
       - mongodb
@@ -120,6 +121,7 @@ services:
   certbot:
     image: certbot/certbot
     container_name: workbridge_certbot
+    profiles: ["ssl"]
     volumes:
       - ./nginx/certbot/conf:/etc/letsencrypt
       - ./nginx/certbot/www:/var/www/certbot

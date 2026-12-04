@@ -44,7 +44,15 @@ else
     echo "[2/5] .env file already exists ✓"
 fi
 
-# ---- Step 3: Create required directories ----
+# ---- Step 3: Ensure swap exists on low-RAM VPS & create directories ----
+if [ "$(swapon --show | wc -l)" -eq 0 ] && [ ! -f /swapfile ]; then
+    echo "[3/5] Adding 2GB swap file for smooth Docker builds..."
+    sudo fallocate -l 2G /swapfile 2>/dev/null || sudo dd if=/dev/zero of=/swapfile bs=1M count=2048
+    sudo chmod 600 /swapfile
+    sudo mkswap /swapfile
+    sudo swapon /swapfile
+    echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab > /dev/null
+fi
 echo "[3/5] Creating required directories..."
 mkdir -p nginx/certbot/conf nginx/certbot/www
 

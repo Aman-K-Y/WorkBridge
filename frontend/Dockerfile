@@ -30,4 +30,7 @@ RUN chown -R www-data:www-data /var/www/html
 # Apache config: allow .htaccess overrides
 RUN sed -i '/<Directory \/var\/www\/>/,/<\/Directory>/ s/AllowOverride None/AllowOverride All/' /etc/apache2/apache2.conf
 
+# Allow uploading up to 10MB avatars and PDF resumes
+RUN printf "upload_max_filesize = 10M\npost_max_size = 12M\n" > /usr/local/etc/php/conf.d/uploads.ini
+
 EXPOSE 80
