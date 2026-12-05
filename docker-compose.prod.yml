@@ -15,6 +15,7 @@ services:
       MYSQL_USER: ${MYSQL_USER:-wb_user}
       MYSQL_PASSWORD: ${MYSQL_PASSWORD:-wb_password_prod_2026}
       MYSQL_DATABASE: workbridge
+      MYSQL_INITDB_SKIP_TZINFO: "1"
     volumes:
       - mysql_data:/var/lib/mysql
       - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql
@@ -22,8 +23,8 @@ services:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
       interval: 10s
       timeout: 5s
-      retries: 20
-      start_period: 120s
+      retries: 30
+      start_period: 300s
     networks:
       - workbridge-net
 
@@ -84,7 +85,10 @@ services:
       - JAVA_TOOL_OPTIONS=-Xmx192m -XX:+UseSerialGC
       - MONGODB_URI=mongodb://${MONGO_USER:-mongo_admin}:${MONGO_PASSWORD:-mongo_password_prod_2026}@mongodb:27017/workbridge?authSource=admin
     depends_on:
-      - mongodb
+      mongodb:
+        condition: service_started
+      mysql:
+        condition: service_healthy
     networks:
       - workbridge-net
 
