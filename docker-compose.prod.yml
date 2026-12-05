@@ -9,6 +9,7 @@ services:
     image: mysql:8.0
     container_name: workbridge_mysql
     restart: unless-stopped
+    command: --innodb-buffer-pool-size=64M --performance-schema=OFF --innodb-log-buffer-size=8M --max-connections=40
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-wb_root_prod_2026}
       MYSQL_USER: ${MYSQL_USER:-wb_user}
@@ -21,7 +22,8 @@ services:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
       interval: 10s
       timeout: 5s
-      retries: 10
+      retries: 20
+      start_period: 120s
     networks:
       - workbridge-net
 
@@ -30,6 +32,7 @@ services:
     image: mongo:6.0
     container_name: workbridge_mongo
     restart: unless-stopped
+    command: ["--wiredTigerCacheSizeGB", "0.25"]
     environment:
       MONGO_INITDB_ROOT_USERNAME: ${MONGO_USER:-mongo_admin}
       MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD:-mongo_password_prod_2026}
@@ -78,7 +81,7 @@ services:
     restart: unless-stopped
     environment:
       - PORT=8081
-      - JAVA_TOOL_OPTIONS=-Xmx256m
+      - JAVA_TOOL_OPTIONS=-Xmx192m -XX:+UseSerialGC
       - MONGODB_URI=mongodb://${MONGO_USER:-mongo_admin}:${MONGO_PASSWORD:-mongo_password_prod_2026}@mongodb:27017/workbridge?authSource=admin
     depends_on:
       - mongodb
