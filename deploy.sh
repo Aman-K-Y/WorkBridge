@@ -56,9 +56,16 @@ fi
 echo "[3/5] Creating required directories..."
 mkdir -p nginx/certbot/conf nginx/certbot/www
 
+# Use sudo for docker if current shell isn't in docker group yet
+if docker info &> /dev/null; then
+    DOCKER="docker"
+else
+    DOCKER="sudo docker"
+fi
+
 # ---- Step 4: Build and start all services ----
 echo "[4/5] Building and starting all containers..."
-docker compose -f docker-compose.prod.yml up -d --build
+$DOCKER compose -f docker-compose.prod.yml up -d --build
 
 # ---- Step 5: Wait and verify ----
 echo "[5/5] Waiting for services to start..."
@@ -70,7 +77,7 @@ echo "  Deployment Complete!"
 echo "=========================================="
 echo ""
 echo "Service Status:"
-docker compose -f docker-compose.prod.yml ps
+$DOCKER compose -f docker-compose.prod.yml ps
 echo ""
 echo "Your app is now running at: http://$(hostname -I | awk '{print $1}')"
 echo ""
