@@ -259,7 +259,7 @@ def recommended_freelancers(job_id):
         response = requests.get(
             f"{MATCHING_SERVICE_URL}/api/match",
             params={"skills": job.required_skills, "limit": 5},
-            timeout=5,
+            timeout=60,
         )
         response.raise_for_status()
         match_data = response.json()

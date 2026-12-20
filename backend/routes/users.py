@@ -76,7 +76,7 @@ def get_user_profile(user_id):
     # Freelancer portfolio integration
     if user.role == "freelancer":
         try:
-            resp = requests.get(f"{MATCHING_SERVICE_URL}/api/portfolios/{user_id}", timeout=3)
+            resp = requests.get(f"{MATCHING_SERVICE_URL}/api/portfolios/{user_id}", timeout=15)
             if resp.status_code == 200:
                 profile["portfolio"] = resp.json()
             else:

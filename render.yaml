@@ -1,0 +1,67 @@
+# ============================================
+# WorkBridge - Render Blueprint (Free Tier)
+# Deploy via: Render Dashboard -> New + -> Blueprint
+# Uses external TiDB Cloud Starter (MySQL) + MongoDB Atlas (M0)
+# ============================================
+
+services:
+  # 1. Java Spring Boot Skill-Matching Microservice
+  - type: web
+    name: workbridge-matching
+    runtime: docker
+    plan: free
+    region: oregon
+    dockerfilePath: ./matching-service/Dockerfile
+    dockerContext: ./matching-service
+    healthCheckPath: /health
+    envVars:
+      - key: JAVA_TOOL_OPTIONS
+        value: -Xmx256m -XX:+UseSerialGC
+      - key: MONGODB_URI
+        sync: false
+
+  # 2. Python Flask REST API Backend
+  - type: web
+    name: workbridge-backend
+    runtime: docker
+    plan: free
+    region: oregon
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /
+    envVars:
+      - key: FLASK_ENV
+        value: production
+      - key: SECRET_KEY
+        generateValue: true
+      - key: MYSQL_SSL
+        value: "true"
+      - key: MYSQL_PORT
+        value: "4000"
+      - key: MYSQL_DB
+        value: workbridge
+      - key: MYSQL_HOST
+        sync: false
+      - key: MYSQL_USER
+        sync: false
+      - key: MYSQL_PASSWORD
+        sync: false
+      - key: MONGO_URI
+        sync: false
+      - key: MONGO_DB_NAME
+        value: workbridge
+      - key: MATCHING_SERVICE_URL
+        value: https://workbridge-matching.onrender.com
+
+  # 3. PHP Apache Web Frontend
+  - type: web
+    name: workbridge-frontend
+    runtime: docker
+    plan: free
+    region: oregon
+    dockerfilePath: ./frontend/Dockerfile
+    dockerContext: ./frontend
+    healthCheckPath: /
+    envVars:
+      - key: API_BASE_URL
+        value: https://workbridge-backend.onrender.com/api

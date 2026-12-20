@@ -17,5 +17,5 @@ EXPOSE 5000
 # Set environment variable for Flask
 ENV FLASK_APP=app.py
 
-# Run Flask using gunicorn for production, or flask run for simple dev
-CMD ["gunicorn", "-w", "4", "-b", "0.0.0.0:5000", "app:create_app()"]
+# Ensure database exists, run migrations on startup, and bind Gunicorn to $PORT
+CMD ["sh", "-c", "python ensure_db.py && flask db upgrade && exec gunicorn -w 2 -b 0.0.0.0:${PORT:-5000} 'app:create_app()'"]

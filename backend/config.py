@@ -5,6 +5,7 @@ Loads DB credentials and app settings from environment variables (.env file).
 
 import os
 
+import certifi
 from dotenv import load_dotenv
 from sqlalchemy.engine import URL
 
@@ -48,6 +49,9 @@ class Config:
         'pool_pre_ping': True,
         'pool_recycle': 280
     }
+    if os.environ.get("MYSQL_SSL", "").lower() in ("1", "true", "yes"):
+        ssl_ca = os.environ.get("MYSQL_SSL_CA") or certifi.where()
+        SQLALCHEMY_ENGINE_OPTIONS["connect_args"] = {"ssl": {"ca": ssl_ca}}
 
     MAX_CONTENT_LENGTH = 100 * 1024  # 100 KB
 
