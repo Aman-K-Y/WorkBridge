@@ -127,3 +127,11 @@ def test_freelancer_completion_score():
     assert d["user_id"] == 2
     assert d["avatar_url"] == "uploads/avatars/avatar.jpg"
     assert d["completion"]["percentage"] == 100
+
+
+def test_dummy_hash_in_auth_is_valid_bcrypt():
+    import inspect
+    from routes import auth
+    src = inspect.getsource(auth.login)
+    assert "$2b$12$lqN293MMC/sT3qBBXAotxOQg1t3ZbVwd4ovwxt/wiryWylA9sJ2f." in src
+    assert check_password("wrongpassword", "$2b$12$lqN293MMC/sT3qBBXAotxOQg1t3ZbVwd4ovwxt/wiryWylA9sJ2f.") is False

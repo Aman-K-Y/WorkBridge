@@ -91,8 +91,8 @@ def login():
 
     user = User.query.filter_by(email=email).first()
 
-    # Dummy check to mitigate timing attacks
-    dummy_hash = "$2b$12$DUMMYDUMMYDUMMYDUMMYDUMMYDUMMYDUMMYDUMMYDUMMYDUMMYDUMMY"
+    # Dummy check to mitigate timing attacks (valid 60-char bcrypt hash)
+    dummy_hash = "$2b$12$lqN293MMC/sT3qBBXAotxOQg1t3ZbVwd4ovwxt/wiryWylA9sJ2f."
     valid = False
 
     if user:
